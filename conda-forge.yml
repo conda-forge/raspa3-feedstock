@@ -1,5 +1,5 @@
-azure:
-  free_disk_space: true
+workflow_settings:
+  free_disk_space: quick
 build_platform:
   osx_arm64: osx_64
   linux_aarch64: linux_64
@@ -11,6 +11,5 @@ github:
 provider:
   linux_aarch64: default
   linux_ppc64le: default
-conda_build:
-  error_overlinking: false
 conda_forge_output_validation: true
+conda_build_tool: rattler-build
