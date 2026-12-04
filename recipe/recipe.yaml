@@ -1,0 +1,93 @@
+schema_version: 1
+
+context:
+  name: raspa3
+  version: "3.1.0"
+  build: 0
+
+package:
+  name: raspa3
+  version: ${{ version }}
+
+source:
+  url: https://github.com/iRASPA/RASPA3/archive/v${{ version }}.tar.gz
+  sha256: 5e201c45b04497e709a6941af26b83a09e581b29a150e8b00b441d1081956647
+
+build:
+  # Prioritize builds with a higher microarch level.
+  number: ${{ build + 100 * (microarch_level | default(0) | int) if (unix and x86_64) else build }}
+  script:
+    - if: unix
+      then: [build.sh]
+    - if: win
+      then: [build.bat]
+
+requirements:
+  build:
+    - if: unix and x86_64
+      then: x86_64-microarch-level ==${{ microarch_level }}
+    - ${{ stdlib('c') }}
+    - ${{ compiler('cxx') }}
+    - if: unix
+      then: clang-tools ${{ cxx_compiler_version }}.*
+    - if: unix
+      then: llvm-tools ${{ cxx_compiler_version }}.*
+    - if: unix
+      then: lld ${{ cxx_compiler_version }}.*
+    - if: osx
+      then: libcxx-devel
+    - cmake
+    - ninja
+    - gtest
+    - doxygen
+    - graphviz
+  host:
+    - if: osx
+      then: libcxx
+    - if: linux
+      then: libgomp
+    - if: not linux
+      then: llvm-openmp
+    - libblas
+    - liblapack
+    - zlib
+    - openssl
+    - libcurl
+    - libaec
+    - libopencl-devel
+    - if: linux
+      then: ocl-icd
+    - if: osx or win
+      then: khronos-opencl-icd-loader
+    - fftw
+  run:
+    - if: linux
+      then: ocl-icd
+    - if: osx or win
+      then: khronos-opencl-icd-loader
+    - if: osx
+      then: ocl_icd_wrapper_apple
+
+tests:
+  - script:
+      - raspa3 --help
+
+about:
+  summary: A general purpose classical simulation package
+  description: |
+    RASPA is a software package for simulating adsorption and
+    diffusion of molecules in flexible nanoporous materials.
+    The code implements the latest state-of-the-art algorithms
+    for Molecular Dynamics and Monte Carlo in various ensembles
+    including symplectic/measure-preserving integrators, Ewald
+    summation, Configurational-Bias Monte Carlo, Continuous
+    Fractional Component Monte Carlo, and Reactive Monte Carlo.
+  license: MIT
+  license_file: LICENSE.md
+  homepage: https://github.com/iraspa/raspa3
+  repository: https://github.com/iraspa/raspa3
+  documentation: https://iraspa.github.io/RASPA3
+
+extra:
+  recipe-maintainers:
+    - dubbelda
